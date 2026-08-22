@@ -198,12 +198,6 @@ install . "*"
 
 vim +PlugInstall +qall
 
-notice "Configuring mongo-hacker"
-pushd $HOME/.dotfiles/mongo-hacker
-rm -f $HOME/.mongorc.js
-make
-popd
-
 #-----------------------------------------------------------------------------
 # Finished
 #-----------------------------------------------------------------------------
