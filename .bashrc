@@ -449,3 +449,14 @@ fi
 export SUBSHELL=1
 echo -e "$NORMAL$RESET"
 . "$HOME/.cargo/env"
+
+# FIDDLER_EVERYWHERE_SCRIPT_START
+if [ -n "$FE_STARTED" ] && [ -s '/Applications/Fiddler Everywhere.app/Contents/Resources/app/out/assets/scripts/startup-mac.sh' ] && [ "$STARTUP_SOURCED" != "true" ] ; then
+    source '/Applications/Fiddler Everywhere.app/Contents/Resources/app/out/assets/scripts/startup-mac.sh'
+    STARTUP_SOURCED="true"
+fi
+# FIDDLER_EVERYWHERE_SCRIPT_END
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/danmichaelheggo/.lmstudio/bin"
+# End of LM Studio CLI section
+

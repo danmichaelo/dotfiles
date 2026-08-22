@@ -5,6 +5,8 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+ulimit -n 10240
+
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
@@ -88,18 +90,21 @@ export ZSH="$HOME/.oh-my-zsh"
 export PATH=$HOME/.poetry/bin:$PATH
 
 # -------------------------------------------------------
-# Antigen plugin manager
-source ~/.dotfiles/antigen.zsh
+# Antidote plugin manager
+if [[ -o interactive ]]; then
+  source /opt/homebrew/opt/antidote/share/antidote/antidote.zsh
+  antidote load ~/.zsh_plugins.txt
+fi
 
-antigen use oh-my-zsh
-antigen bundle git
-antigen bundle lukechilds/zsh-better-npm-completion
-antigen bundle darvid/zsh-poetry
-antigen bundle zsh-users/zsh-autosuggestions
+#antigen use oh-my-zsh
+#antigen bundle git
+#antigen bundle lukechilds/zsh-better-npm-completion
+#antigen bundle darvid/zsh-poetry
+#antigen bundle zsh-users/zsh-autosuggestions
 
-antigen theme romkatv/powerlevel10k
+#antigen theme romkatv/powerlevel10k
 
-antigen apply # must be the last antigen command
+#antigen apply # must be the last antigen command
 # -------------------------------------------------------
 
 # eval "$(starship init zsh)"
@@ -134,47 +139,55 @@ export EDITOR='vim'
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
 # Pyenv
-if (( $+commands[pyenv] )); then
-  alias brew='env PATH="${PATH//$(pyenv root)\/shims:/}" brew'
-  eval "$(pyenv init -)"
+if [[ -o interactive ]]; then
+  if (( $+commands[pyenv] )); then
+    alias brew='env PATH="${PATH//$(pyenv root)\/shims:/}" brew'
+    eval "$(pyenv init -)"
+  fi
 fi
 
-# NVM
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+#if [[ -o interactive ]]; then
+## NVM
+#    export NVM_DIR="$HOME/.nvm"
+#    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+#    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-# place this after nvm initialization!
-autoload -U add-zsh-hook
-load-nvmrc() {
-  local node_version="$(nvm version)"
-  local nvmrc_path="$(nvm_find_nvmrc)"
+#    # place this after nvm initialization!
+#    autoload -U add-zsh-hook
+#    load-nvmrc() {
+#      local node_version="$(nvm version)"
+#      local nvmrc_path="$(nvm_find_nvmrc)"
 
-  if [ -n "$nvmrc_path" ]; then
-    local nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
+#      if [ -n "$nvmrc_path" ]; then
+#        local nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
 
-    if [ "$nvmrc_node_version" = "N/A" ]; then
-      nvm install
-    elif [ "$nvmrc_node_version" != "$node_version" ]; then
-      nvm use
-    fi
-  elif [ "$node_version" != "$(nvm version default)" ]; then
-    echo "Reverting to nvm default version"
-    nvm use default
-  fi
-}
-add-zsh-hook chpwd load-nvmrc
-load-nvmrc
+#        if [ "$nvmrc_node_version" = "N/A" ]; then
+#          nvm install
+#        elif [ "$nvmrc_node_version" != "$node_version" ]; then
+#          nvm use
+#        fi
+#      elif [ "$node_version" != "$(nvm version default)" ]; then
+#        echo "Reverting to nvm default version"
+#        nvm use default
+#      fi
+#    }
+#    add-zsh-hook chpwd load-nvmrc
+#    load-nvmrc
+
+#fi
 
 # Required by Doppler
 zstyle ':urlglobber' url-other-schema
 
 # Aliases
-alias gl="git log --graph --pretty='%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset'"
+alias gl="git log --graph --pretty='%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset' --decorate-refs-exclude=refs/prefetch"
 alias gs="git status"
 alias gst="git stash"
 alias gpl='git pull'
 alias gps='git push'
+alias gmt='git mergetool'
+alias v='vim'
+alias pf='open -a "Path Finder"'
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
@@ -192,6 +205,7 @@ bindkey "^[[1;10B" end-of-history        # Alt+Shift+Down
 
 # Go
 export PATH=$HOME/go/bin:$PATH
+
 
 # HISTORY
 export HISTSIZE=1000000000
@@ -215,9 +229,12 @@ setopt incappendhistory
 setopt no_nomatch
 
 # prevent accidental overwriting
-setopt noclobber
-alias cp='cp -i'
-alias mv='mv -i'
+if [[ -o interactive ]]; then
+  # PyCharm fails to initialize if this is set
+  setopt noclobber
+  alias cp='cp -i'
+  alias mv='mv -i'
+fi
 
 # Misc
 export PATH=$HOME/.dotfiles/scripts:$PATH
@@ -237,10 +254,13 @@ export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
 alias pp="npx pino-pretty"
+alias ppg="npx pino-pretty --colorize --messageKey message --levelKey severity"
 
 # Flere alias
 alias dr='doppler run --'
 alias pn=pnpm
+alias t="pnpm turbo"
+alias tb="pnpm turbo build"
 
 # bun completions
 [ -s "/Users/danmichaelheggo/.bun/_bun" ] && source "/Users/danmichaelheggo/.bun/_bun"
@@ -248,3 +268,132 @@ alias pn=pnpm
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# pnpm
+export PNPM_HOME="/Users/danmichaelheggo/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+# opam configuration
+[[ ! -r /Users/danmichaelheggo/.opam/opam-init/init.zsh ]] || source /Users/danmichaelheggo/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
+
+# Ruby
+source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
+source /opt/homebrew/opt/chruby/share/chruby/auto.sh
+chruby ruby-3.2.2
+
+# FIDDLER_EVERYWHERE_SCRIPT_START
+if [ -n "$FE_STARTED" ] && [ -s '/Applications/Fiddler Everywhere.app/Contents/Resources/app/out/assets/scripts/startup-mac.sh' ] && [ "$STARTUP_SOURCED" != "true" ] ; then
+    source '/Applications/Fiddler Everywhere.app/Contents/Resources/app/out/assets/scripts/startup-mac.sh'
+    STARTUP_SOURCED="true"
+fi
+# FIDDLER_EVERYWHERE_SCRIPT_END
+#
+alias curltime="curl -w \"@$HOME/.curl-format.txt\" -o /dev/null -s "
+
+# eval "$(zoxide init zsh)"
+
+# gcloud
+export PATH=$PATH:/opt/homebrew/share/google-cloud-sdk/bin
+
+# Completions
+if [[ -o interactive ]]; then
+  source ~/.dotfiles/zsh/functions/_turbo
+  # compdef _zbnc_npm_run_completion 'pn run'
+  zstyle ':autocomplete:*' min-input 3
+fi
+
+export PATH=$PATH:/Users/danmichaelheggo/.local/bin
+
+source <(fzf --zsh)
+source ~/.dotfiles/scripts/fzf-git.sh
+
+# https://github.com/zsh-users/zsh-autosuggestions/issues/141
+# https://apple.stackexchange.com/questions/166919/how-to-prevent-iterm2-from-creating-overlaps-and-broken-lines-after-pasting-mult
+zstyle ':bracketed-paste-magic' active-widgets '.self-*'
+
+# https://github.com/ohmyzsh/ohmyzsh/issues/8743
+WORDCHARS='*?_-.[]~=&;!#$%^(){}<>'
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+if [[ -o interactive ]]; then
+  fpath=(/Users/danmichaelheggo/.docker/completions $fpath)
+  autoload -Uz compinit
+  compinit
+fi
+# End of Docker CLI completions
+
+# fnm
+FNM_PATH="/opt/homebrew/opt/fnm/bin"
+if [ -d "$FNM_PATH" ]; then
+  eval "$(fnm env --shell zsh --use-on-cd --corepack-enabled)"
+fi
+
+# ----------
+# Jump <https://github.com/gsamokovarov/jump>
+# Put the line below in ~/.zshrc:
+#
+#   eval "$(jump shell zsh)"
+#
+# The following lines are autogenerated:
+
+__jump_chpwd() {
+  jump chdir
+}
+
+function __jump_z_complete() {
+  [[ "${#words[@]}" -eq "${CURRENT}" ]] || return 0
+
+  if [[ "${#words[@]}" -eq 2 ]]; then
+    if [[ -n $(echo ${~words[2]}*(/N)) ]]; then
+      _cd -/
+    elif [[ "${words[2]}" != */* ]]; then
+      local hint="$(jump hint "${words[2]}" | head -1)"
+      [[ -n "$hint" ]] && compadd -U -S '' -- "$hint"
+    fi
+  else
+    local -a hints=("${(@f)$(jump hint "${words[2,-1]}")}")
+    [[ ${#hints[@]} -gt 0 ]] && compadd -U -S '' -a hints
+  fi
+}
+
+__jump_base_dir() {
+  local base_dir="$JUMP_BASED_PATH"
+  if [ -z "$base_dir" ]; then
+    base_dir="$(command git rev-parse --show-toplevel 2>/dev/null)"
+  fi
+  echo "$base_dir"
+}
+
+j() {
+  case "$1" in
+    "..")
+      builtin cd ..
+      ;;
+    "-")
+      builtin cd -
+      ;;
+    ".")
+      local dir="$(jump cd "$(__jump_base_dir)" ${@:2})"
+      test -d "$dir" && builtin cd "$dir"
+      ;;
+    *)
+      local dir="$(jump cd $@)"
+      test -d "$dir" && builtin cd "$dir"
+      ;;
+  esac
+}
+
+typeset -gaU chpwd_functions
+chpwd_functions+=__jump_chpwd
+
+[[ "${+functions[compdef]}" -ne 0 ]] && compdef __jump_z_complete j
+
+#------------------
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/danmichaelheggo/.lmstudio/bin"
+# End of LM Studio CLI section
+

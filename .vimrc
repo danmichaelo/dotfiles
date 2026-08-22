@@ -50,11 +50,20 @@ Plug 'vim-latex/vim-latex'         "
 Plug 'scrooloose/nerdcommenter'    "
 Plug 'aquach/vim-mediawiki-editor' " MediWiki editing
 Plug 'chikamichi/mediawiki.vim'    " Syntax highlighting for MediaWiki
-Plug 'jmcantrell/vim-virtualenv'   " Python virtualenv
+"Plug 'jmcantrell/vim-virtualenv'   " Python virtualenv
 Plug 'davidhalter/jedi-vim'        " Python autocompletion
 Plug 'mattn/emmet-vim'             " dynamic html and css snippets
 Plug 'editorconfig/editorconfig-vim' " EditorConfig
 Plug 'ctrlpvim/ctrlp.vim'          " Fuzzy search
+Plug 'neoclide/coc.nvim', {'branch': 'release'}  " Load extensions like VSCode and host language servers
+Plug 'dense-analysis/ale'  " Asynchronous Lint Engine
+if has('nvim')
+"Plug 'echasnovski/mini.nvim', { 'branch': 'stable' }
+"lua <<EOF
+"require('mini.files').setup()
+"EOF
+endif
+
 "Plug 'vim-scripts/LargeFile'
 "Plug 'lervag/vim-latex'
 "Plug 'tomtom/tbibtools'
@@ -285,8 +294,8 @@ let g:mediawiki_editor_username = 'danmichaelo'
         "set stl=%!STL()       " (when starting in console mode)
     endif
     " I also want special formatting of the scroll bar
-    set highlight+=sr
-    set highlight+=Sr
+    " set highlight+=sr
+    " set highlight+=Sr
     set laststatus=2
     
 " }}}
@@ -711,4 +720,18 @@ function DoMyPrint(args)
 endfunction
 
 endif  " if !exists('g:vscode')
+
+" Make snippet autocompletion work like VS Code
+inoremap <silent><expr> <TAB>
+      \ pumvisible() ? coc#_select_confirm() :
+      \ coc#expandableOrJumpable() ? "\<C-r>=coc#rpc#request('doKeymap', ['snippets-expand-jump',''])\<CR>" :
+      \ CheckBackSpace() ? "\<TAB>" :
+      \ coc#refresh()
+
+function! CheckBackSpace() abort
+  let col = col('.') - 1
+  return !col || getline('.')[col - 1]  =~# '\s'
+endfunction
+
+let g:coc_snippet_next = '<tab>'
 

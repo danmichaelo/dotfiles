@@ -18,6 +18,12 @@
 [[ ! -o 'no_brace_expand' ]] || p10k_config_opts+=('no_brace_expand')
 'builtin' 'setopt' 'no_aliases' 'no_sh_glob' 'brace_expand'
 
+prompt_my_git_branch() {
+  local branch
+  branch=$(git branch --show-current 2>/dev/null) || return
+  p10k segment -f green -t "$branch"
+}
+
 () {
   emulate -L zsh -o extended_glob
 
@@ -32,7 +38,11 @@
   typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(
     # os_icon               # os identifier
     dir                     # current directory
-    vcs                     # git status
+    # ----------
+    # Until https://github.com/romkatv/gitstatus/issues/455 is ready, we disable the default vs and use our custom function instead
+    # vcs                   # git status
+    my_git_branch
+    # ----------
     prompt_char             # prompt symbol
   )
 
