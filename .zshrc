@@ -129,14 +129,11 @@ export EDITOR='vim'
 # Compilation flags
 # export ARCHFLAGS="-arch x86_64"
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
+# Only for a person typing commands: not scripts, IDE helpers or Claude Code
+if [[ -o interactive && -z $CLAUDECODE ]]; then
+  test -f $HOME/.aliases && . $HOME/.aliases
+  setopt noclobber
+fi
 
 # Pyenv
 if [[ -o interactive ]]; then
@@ -179,16 +176,6 @@ fi
 # Required by Doppler
 zstyle ':urlglobber' url-other-schema
 
-# Aliases
-alias gl="git log --graph --pretty='%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset' --decorate-refs-exclude=refs/prefetch"
-alias gs="git status"
-alias gst="git stash"
-alias gpl='git pull'
-alias gps='git push'
-alias gmt='git mergetool'
-alias v='vim'
-alias pf='open -a "Path Finder"'
-
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
@@ -228,14 +215,6 @@ setopt incappendhistory
 # https://github.com/robbyrussell/oh-my-zsh/issues/449
 setopt no_nomatch
 
-# prevent accidental overwriting
-if [[ -o interactive ]]; then
-  # PyCharm fails to initialize if this is set
-  setopt noclobber
-  alias cp='cp -i'
-  alias mv='mv -i'
-fi
-
 # Misc
 export PATH=$HOME/.dotfiles/scripts:$PATH
 
@@ -253,15 +232,6 @@ export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
-alias pp="npx pino-pretty"
-alias ppg="npx pino-pretty --colorize --messageKey message --levelKey severity"
-
-# Flere alias
-alias dr='doppler run --'
-alias pn=pnpm
-alias t="pnpm turbo"
-alias tb="pnpm turbo build"
-
 # bun completions
 [ -s "/Users/danmichaelheggo/.bun/_bun" ] && source "/Users/danmichaelheggo/.bun/_bun"
 
@@ -270,20 +240,15 @@ export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 # pnpm
-export PNPM_HOME="/Users/danmichaelheggo/Library/pnpm"
+export PNPM_HOME='/Users/danmichaelheggo/Library/pnpm'
 case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
 
 # opam configuration
 [[ ! -r /Users/danmichaelheggo/.opam/opam-init/init.zsh ]] || source /Users/danmichaelheggo/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
-
-# Ruby
-source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
-source /opt/homebrew/opt/chruby/share/chruby/auto.sh
-chruby ruby-3.2.2
 
 # FIDDLER_EVERYWHERE_SCRIPT_START
 if [ -n "$FE_STARTED" ] && [ -s '/Applications/Fiddler Everywhere.app/Contents/Resources/app/out/assets/scripts/startup-mac.sh' ] && [ "$STARTUP_SOURCED" != "true" ] ; then
@@ -291,13 +256,8 @@ if [ -n "$FE_STARTED" ] && [ -s '/Applications/Fiddler Everywhere.app/Contents/R
     STARTUP_SOURCED="true"
 fi
 # FIDDLER_EVERYWHERE_SCRIPT_END
-#
-alias curltime="curl -w \"@$HOME/.curl-format.txt\" -o /dev/null -s "
 
 # eval "$(zoxide init zsh)"
-
-# gcloud
-export PATH=$PATH:/opt/homebrew/share/google-cloud-sdk/bin
 
 # Completions
 if [[ -o interactive ]]; then
@@ -328,8 +288,9 @@ fi
 # fnm
 FNM_PATH="/opt/homebrew/opt/fnm/bin"
 if [ -d "$FNM_PATH" ]; then
-  eval "$(fnm env --shell zsh --use-on-cd --corepack-enabled)"
+  eval "$(fnm env --shell zsh --use-on-cd)"
 fi
+
 
 # ----------
 # Jump <https://github.com/gsamokovarov/jump>
@@ -397,3 +358,43 @@ chpwd_functions+=__jump_chpwd
 export PATH="$PATH:/Users/danmichaelheggo/.lmstudio/bin"
 # End of LM Studio CLI section
 
+# Mise
+eval "$(/Users/danmichaelheggo/.local/bin/mise activate zsh)"
+
+# nix devenv
+# https://devenv.sh/auto-activation/
+eval "$(devenv hook zsh)"
+# Until p10k's own precmd runs at the first prompt, Powerlevel10k's instant
+# prompt keeps stdin on /dev/null and stdout in a temp file. p10k always runs
+# its precmd last, so in a new tab opened in a project the hook would start
+# `devenv shell` with no terminal, and that shell shows no output. Give the
+# terminal back first.
+functions[_devenv_hook_unwrapped]=$functions[_devenv_hook]
+_devenv_hook() {
+  local previous_exit_status=$?
+  (( $+__p9k_instant_prompt_active )) && p10k clear-instant-prompt
+  () { return $previous_exit_status }
+  _devenv_hook_unwrapped
+}
+
+export PATH=$HOME/scripts:$PATH
+
+# kimi-code
+export PATH="/Users/danmichaelheggo/.kimi-code/bin:$PATH"
+
+# sublime text
+export PATH="/Applications/Sublime Text.app/Contents/SharedSupport/bin:$PATH"
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/danmichaelheggo/sdks/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/danmichaelheggo/sdks/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/Users/danmichaelheggo/sdks/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/danmichaelheggo/sdks/google-cloud-sdk/completion.zsh.inc'; fi
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/danmichaelheggo/.local/bin:$PATH"
+# BEGIN t3-telemetry-off
+export T3CODE_TELEMETRY_ENABLED=false
+export DO_NOT_TRACK=1
+# END t3-telemetry-off

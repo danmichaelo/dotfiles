@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/danmichaelheggo/.docker/bin"
+# End of Docker Desktop section.
+
 export SHELL=/bin/zsh
 exec /bin/zsh -l
 
@@ -16,3 +20,7 @@ fi
 export PATH="$PATH:/Users/danmichaelheggo/.lmstudio/bin"
 # End of LM Studio CLI section
 
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/danmichaelheggo/.local/bin:$PATH"
