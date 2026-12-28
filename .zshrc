@@ -89,9 +89,6 @@ export ZSH="$HOME/.oh-my-zsh"
 #  zsh-better-npm-completion
 #)
 
-# Poetry
-export PATH=$HOME/.poetry/bin:$PATH
-
 # -------------------------------------------------------
 # Antidote plugin manager
 if [[ -o interactive ]]; then
@@ -141,44 +138,6 @@ if [[ -o interactive && -z $CLAUDECODE ]]; then
   test -f $HOME/.aliases && . $HOME/.aliases
   setopt noclobber
 fi
-
-# Pyenv
-if [[ -o interactive ]]; then
-  if (( $+commands[pyenv] )); then
-    alias brew='env PATH="${PATH//$(pyenv root)\/shims:/}" brew'
-    eval "$(pyenv init -)"
-  fi
-fi
-
-#if [[ -o interactive ]]; then
-## NVM
-#    export NVM_DIR="$HOME/.nvm"
-#    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-#    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-#    # place this after nvm initialization!
-#    autoload -U add-zsh-hook
-#    load-nvmrc() {
-#      local node_version="$(nvm version)"
-#      local nvmrc_path="$(nvm_find_nvmrc)"
-
-#      if [ -n "$nvmrc_path" ]; then
-#        local nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
-
-#        if [ "$nvmrc_node_version" = "N/A" ]; then
-#          nvm install
-#        elif [ "$nvmrc_node_version" != "$node_version" ]; then
-#          nvm use
-#        fi
-#      elif [ "$node_version" != "$(nvm version default)" ]; then
-#        echo "Reverting to nvm default version"
-#        nvm use default
-#      fi
-#    }
-#    add-zsh-hook chpwd load-nvmrc
-#    load-nvmrc
-
-#fi
 
 # Required by Doppler
 zstyle ':urlglobber' url-other-schema
@@ -246,18 +205,6 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
-
-# opam configuration
-[[ ! -r /Users/danmichaelheggo/.opam/opam-init/init.zsh ]] || source /Users/danmichaelheggo/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
-
-# FIDDLER_EVERYWHERE_SCRIPT_START
-if [ -n "$FE_STARTED" ] && [ -s '/Applications/Fiddler Everywhere.app/Contents/Resources/app/out/assets/scripts/startup-mac.sh' ] && [ "$STARTUP_SOURCED" != "true" ] ; then
-    source '/Applications/Fiddler Everywhere.app/Contents/Resources/app/out/assets/scripts/startup-mac.sh'
-    STARTUP_SOURCED="true"
-fi
-# FIDDLER_EVERYWHERE_SCRIPT_END
-
-# eval "$(zoxide init zsh)"
 
 # Completions
 if [[ -o interactive ]]; then
@@ -345,13 +292,6 @@ chpwd_functions+=__jump_chpwd
 [[ "${+functions[compdef]}" -ne 0 ]] && compdef __jump_z_complete j
 
 #------------------
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/danmichaelheggo/.lmstudio/bin"
-# End of LM Studio CLI section
-
-# Mise
-# eval "$(/Users/danmichaelheggo/.local/bin/mise activate zsh)"
 
 # nix devenv
 # https://devenv.sh/auto-activation/

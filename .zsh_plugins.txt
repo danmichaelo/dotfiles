@@ -11,9 +11,6 @@ belak/zsh-utils path:completion
 ohmyzsh/ohmyzsh path:lib
 ohmyzsh/ohmyzsh path:plugins/git
 
-lukechilds/zsh-better-npm-completion
-darvid/zsh-poetry
-
 # Fish-like fast/unobtrusive autosuggestions for zsh.
 zsh-users/zsh-autosuggestions
 
