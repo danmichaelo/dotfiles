@@ -5,6 +5,9 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# Prevent path duplicates
+typeset -U path
+
 ulimit -n 10240
 
 # If you come from bash you might have to change your $PATH.
@@ -93,6 +96,10 @@ export PATH=$HOME/.poetry/bin:$PATH
 # Antidote plugin manager
 if [[ -o interactive ]]; then
   source /opt/homebrew/opt/antidote/share/antidote/antidote.zsh
+
+  # Add extra completions before `antidote load`
+  fpath=(/Users/danmichaelheggo/.docker/completions $fpath)
+
   antidote load ~/.zsh_plugins.txt
 fi
 
@@ -212,22 +219,15 @@ setopt histignorealldups
 # waiting until the shell exits.
 setopt incappendhistory
 
-# https://github.com/robbyrussell/oh-my-zsh/issues/449
-setopt no_nomatch
-
 # Misc
 export PATH=$HOME/.dotfiles/scripts:$PATH
 
 # GPG
-GPG_TTY=$(tty)
-export GPG_TTY
+export GPG_TTY=$TTY
 
 # Local (non-versioned) stuff
 if test -f $HOME/.zshrc.local; then source $HOME/.zshrc.local ; fi
 
-. $(pack completion --shell zsh)
-
-export CLOUDSDK_PYTHON_SITEPACKAGES=1
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
@@ -261,12 +261,11 @@ fi
 
 # Completions
 if [[ -o interactive ]]; then
-  source ~/.dotfiles/zsh/functions/_turbo
+  test -f ~/.dotfiles/zsh/functions/_turbo && . ~/.dotfiles/zsh/functions/_turbo
   # compdef _zbnc_npm_run_completion 'pn run'
   zstyle ':autocomplete:*' min-input 3
+  test -f ~/.pack/completion.zsh && . ~/.pack/completion.zsh
 fi
-
-export PATH=$PATH:/Users/danmichaelheggo/.local/bin
 
 source <(fzf --zsh)
 source ~/.dotfiles/scripts/fzf-git.sh
@@ -277,13 +276,6 @@ zstyle ':bracketed-paste-magic' active-widgets '.self-*'
 
 # https://github.com/ohmyzsh/ohmyzsh/issues/8743
 WORDCHARS='*?_-.[]~=&;!#$%^(){}<>'
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-if [[ -o interactive ]]; then
-  fpath=(/Users/danmichaelheggo/.docker/completions $fpath)
-  autoload -Uz compinit
-  compinit
-fi
-# End of Docker CLI completions
 
 # fnm
 FNM_PATH="/opt/homebrew/opt/fnm/bin"
@@ -359,7 +351,7 @@ export PATH="$PATH:/Users/danmichaelheggo/.lmstudio/bin"
 # End of LM Studio CLI section
 
 # Mise
-eval "$(/Users/danmichaelheggo/.local/bin/mise activate zsh)"
+# eval "$(/Users/danmichaelheggo/.local/bin/mise activate zsh)"
 
 # nix devenv
 # https://devenv.sh/auto-activation/
@@ -391,9 +383,6 @@ if [ -f '/Users/danmichaelheggo/sdks/google-cloud-sdk/path.zsh.inc' ]; then . '/
 # The next line enables shell command completion for gcloud.
 if [ -f '/Users/danmichaelheggo/sdks/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/danmichaelheggo/sdks/google-cloud-sdk/completion.zsh.inc'; fi
 
-
-# Added by Antigravity CLI installer
-export PATH="/Users/danmichaelheggo/.local/bin:$PATH"
 # BEGIN t3-telemetry-off
 export T3CODE_TELEMETRY_ENABLED=false
 export DO_NOT_TRACK=1
